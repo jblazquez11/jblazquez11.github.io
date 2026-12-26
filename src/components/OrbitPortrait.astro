@@ -1,0 +1,44 @@
+---
+// The portrait sits at the focus of Mercury's orbit, where the Sun would be.
+// Dots are one Earth day apart, so they spread out where the planet moves faster.
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const ECC = 0.206;
+const DAYS = 88;
+const A = 225; // semi-major axis in SVG units
+const TILT = 2.5; // direction of closest approach, radians
+const SUN = { x: 203, y: 269 };
+
+const at = (day: number) => {
+  const M = (2 * Math.PI * day) / DAYS;
+  let E = M;
+  for (let i = 0; i < 12; i++) E -= (E - ECC * Math.sin(E) - M) / (1 - ECC * Math.cos(E));
+  const x = A * (Math.cos(E) - ECC);
+  const y = A * Math.sqrt(1 - ECC ** 2) * Math.sin(E);
+  return {
+    x: +(SUN.x + x * Math.cos(TILT) - y * Math.sin(TILT)).toFixed(1),
+    y: +(SUN.y + x * Math.sin(TILT) + y * Math.cos(TILT)).toFixed(1),
+  };
+};
+const START = 62; // where the planet begins its lap
+const days = Array.from({ length: DAYS }, (_, d) => at(d));
+const lap = Array.from({ length: DAYS + 1 }, (_, i) => at((START + i) % DAYS));
+const rest = at(START);
+---
+<div class="orbit">
+  <svg viewBox="0 0 480 480" aria-hidden="true">
+    {days.map(({ x, y }) => <circle class="day" cx={x} cy={y} r="1.9" />)}
+    <circle class="planet moving" r="9" cx={rest.x} cy={rest.y}>
+      <animate attributeName="cx" dur="24s" repeatCount="indefinite" values={lap.map((p) => p.x).join(';')} />
+      <animate attributeName="cy" dur="24s" repeatCount="indefinite" values={lap.map((p) => p.y).join(';')} />
+    </circle>
+    <circle class="planet resting" r="9" cx={rest.x} cy={rest.y} />
+  </svg>
+  <Image src={portrait} alt={alt} loading="eager" />
+</div>

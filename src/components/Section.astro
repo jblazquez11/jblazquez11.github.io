@@ -1,0 +1,15 @@
+---
+import type { SectionId } from '../data/types';
+interface Props {
+  id: SectionId;
+  title: string;
+  tone?: 'plain' | 'tint' | 'dark';
+}
+const { id, title, tone = 'plain' } = Astro.props;
+---
+<section id={id} class={tone}>
+  <div class="wrap">
+    <h2>{title}</h2>
+    <div class="body"><slot /></div>
+  </div>
+</section>

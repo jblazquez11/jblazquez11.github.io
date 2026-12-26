@@ -1,0 +1,18 @@
+---
+import type { Entry } from '../data/types';
+interface Props {
+  entries: Entry[];
+}
+const { entries } = Astro.props;
+---
+{
+  entries.map(({ title, place, dates, text, link }) => (
+    <article class="entry">
+      <h3>{title}</h3>
+      <p class="meta">{place}</p>
+      <p class="meta">{dates}</p>
+      {text && <p>{text}</p>}
+      {link && <p><a href={link.href}>{link.label}</a></p>}
+    </article>
+  ))
+}

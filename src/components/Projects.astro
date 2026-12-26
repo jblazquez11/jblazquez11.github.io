@@ -1,0 +1,25 @@
+---
+import SunriseChart from './SunriseChart.astro';
+import type { Content } from '../data/types';
+interface Props {
+  projects: Content['projects'];
+}
+const { seppviz, thesis } = Astro.props.projects;
+---
+{
+  [seppviz, thesis].map((project) => (
+    <article class="project">
+      {project === seppviz ? (
+        <img src="/seppviz.svg" width="640" height="400" alt={project.figureAlt} />
+      ) : (
+        <SunriseChart alt={project.figureAlt} />
+      )}
+      <div>
+        <h3>{project.title}</h3>
+        <p class="meta">{project.meta}</p>
+        {project.text.map((text) => <p>{text}</p>)}
+        <p><a href={project.link.href}>{project.link.label}</a></p>
+      </div>
+    </article>
+  ))
+}

@@ -1,0 +1,17 @@
+---
+import { shortName } from '../data/links';
+import { sectionIds, type Content } from '../data/types';
+interface Props {
+  content: Content;
+}
+const { headings, navLabel, otherLang } = Astro.props.content;
+---
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">{shortName}</a>
+    <nav aria-label={navLabel}>
+      {sectionIds.map((id) => <a href={`#${id}`}>{headings[id]}</a>)}
+    </nav>
+    <a class="lang" href={otherLang.href} lang={otherLang.lang} hreflang={otherLang.lang}>{otherLang.label}</a>
+  </div>
+</header>

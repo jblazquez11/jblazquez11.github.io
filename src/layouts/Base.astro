@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+import sans from '../assets/instrument-sans.woff2?url';
+import serif from '../assets/stix-two.woff2?url';
+import type { Content } from '../data/types';
+
+interface Props {
+  content: Content;
+}
+const { content } = Astro.props;
+const { lang, pageTitle, description } = content;
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = url(lang === 'es' ? '/es/' : '/');
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={url('/')} />
+    <link rel="alternate" hreflang="es" href={url('/es/')} />
+    <link rel="alternate" hreflang="x-default" href={url('/')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#10243f" />
+    {[sans, serif].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+  </head>
+  <body>
+    <a class="skip" href="#about">{content.skipLink}</a>
+    <slot />
+  </body>
+</html>

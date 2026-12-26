@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Section from './Section.astro';
+import EntryList from './EntryList.astro';
+import OrbitPortrait from './OrbitPortrait.astro';
+import Projects from './Projects.astro';
+import { name, email, linkedin, github } from '../data/links';
+import type { Content } from '../data/types';
+
+interface Props {
+  content: Content;
+}
+const { content } = Astro.props;
+const { headings } = content;
+---
+<Base content={content}>
+  <Header content={content} />
+  <main id="top">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <h1>{name}</h1>
+          <p class="lead">{content.headline}</p>
+          <p class="place">{content.location}</p>
+          <div class="actions">
+            <a class="button" href={linkedin}>LinkedIn</a>
+            <a class="button plain" href={github}>GitHub</a>
+          </div>
+        </div>
+        <OrbitPortrait alt={content.portraitAlt} />
+      </div>
+    </div>
+
+    <Section id="about" title={headings.about}>{content.about.map((text) => <p>{text}</p>)}</Section>
+    <Section id="experience" title={headings.experience}><EntryList entries={content.experience} /></Section>
+    <Section id="teaching" title={headings.teaching}><EntryList entries={content.teaching} /></Section>
+    <Section id="projects" title={headings.projects} tone="tint"><Projects projects={content.projects} /></Section>
+    <Section id="education" title={headings.education}><EntryList entries={content.education} /></Section>
+    <Section id="skills" title={headings.skills}>
+      <dl class="skills">
+        {content.skills.map(({ group, items }) => <div><dt>{group}</dt><dd>{items}</dd></div>)}
+      </dl>
+    </Section>
+    <Section id="contact" title={headings.contact} tone="dark">
+      <p class="lead">{content.contact.text}</p>
+      <p><a class="email" href={`mailto:${email}`}>{email}</a></p>
+      <div class="actions"><a class="button" href={linkedin}>{content.contact.button}</a></div>
+    </Section>
+  </main>
+  <footer><div class="wrap">{name}</div></footer>
+</Base>

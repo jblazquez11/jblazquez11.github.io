@@ -1,0 +1,41 @@
+---
+// The Sun's height above the horizon on Mercury, from the equations in the thesis:
+// gamma(t) = 2*pi*t/tau - theta(t), with theta from Kepler's equation.
+interface Props {
+  alt: string;
+}
+const { alt } = Astro.props;
+
+const ECC = 0.206, YEAR = 7600530.24, SPIN = 5067014.4; // seconds
+const HORIZON = 0.45, SUN = 1.73; // degrees
+const W = 640, H = 400, GROUND = 250, DEG = 74, DAYS = 11;
+
+const altitude = (day: number) => {
+  const M = (2 * Math.PI * day * 86400) / YEAR;
+  let E = M;
+  for (let i = 0; i < 12; i++) E -= (E - ECC * Math.sin(E) - M) / (1 - ECC * Math.cos(E));
+  const theta = 2 * Math.atan(Math.sqrt((1 + ECC) / (1 - ECC)) * Math.tan(E / 2));
+  return ((M * YEAR) / SPIN - theta) * (180 / Math.PI) - HORIZON;
+};
+const at = (day: number) => ({ x: ((day + DAYS) / (2 * DAYS)) * W, y: GROUND - altitude(day) * DEG });
+const path = Array.from({ length: 111 }, (_, i) => at(-DAYS + i * 0.2));
+const suns = [-4.1, 4.1, 8.6].map(at);
+const r = (SUN / 2) * DEG;
+---
+<svg class="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={alt}>
+  <defs>
+    <clipPath id="above"><rect width={W} height={GROUND} /></clipPath>
+    <clipPath id="frame"><rect width={W} height={H} /></clipPath>
+  </defs>
+  <rect width={W} height={GROUND} fill="#315a86" />
+  <rect y={GROUND} width={W} height={H - GROUND} fill="#10243f" />
+  <g clip-path="url(#frame)">
+    {suns.map(({ x, y }) => (
+      <>
+        <circle cx={x} cy={y} r={r} fill="none" stroke="#b4c6dc" stroke-width="1.5" stroke-dasharray="4 5" />
+        <circle cx={x} cy={y} r={r} fill="#f6c453" clip-path="url(#above)" />
+      </>
+    ))}
+    <polyline points={path.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} fill="none" stroke="#fff" stroke-width="3" />
+  </g>
+</svg>
